@@ -1,0 +1,103 @@
+{
+  "description": "冷库交接班裁决样例。上一班已下发 F-02、F-06、F-07 三张未执行工单；本班交接读数又确认了 F-05、F-11 等新故障。F-05 与 F-06 争用 R-3 冷区的同一检修工位，两者现场许可窗口都在本班关闭，F-05 证据更成熟（连续 4 次确认对 2 次）：F-05 留下，F-06 留有撤回依据并在下一班追回（原许可在本班后过期，需要续签）。已下发 F-02 证据读数最多（6 次），许可可顺延，与 F-05 在不同冷区、可由另一班组并行落位。F-11 证据最弱，额度有余时才排入，绝不挤占已下发工单；无备用压缩机的 F-10 与证据未成熟的 F-09 转观察。",
+  "capacity": 2,
+  "shift": {
+    "shift_id": "north-2026-11-26-night",
+    "start": 600,
+    "end": 735,
+    "next_start": 735,
+    "next_end": 870,
+    "crew_count": 2
+  },
+  "issued": [
+    {
+      "order_id": "WO-2026-1126-014",
+      "unit": "F-02",
+      "rack": "R-1",
+      "runtime": 30,
+      "priority": 80.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 860,
+      "evidence_points": 6,
+      "confirmed": true,
+      "issued_at": 560
+    },
+    {
+      "order_id": "WO-2026-1126-015",
+      "unit": "F-06",
+      "rack": "R-3",
+      "runtime": 60,
+      "priority": 70.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 660,
+      "evidence_points": 2,
+      "confirmed": true,
+      "issued_at": 565
+    },
+    {
+      "order_id": "WO-2026-1126-016",
+      "unit": "F-07",
+      "rack": "R-4",
+      "runtime": 30,
+      "priority": 60.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 860,
+      "evidence_points": 2,
+      "confirmed": true,
+      "issued_at": 570
+    }
+  ],
+  "new_alarms": [
+    {
+      "order_id": "WO-2026-1126-031",
+      "unit": "F-05",
+      "rack": "R-3",
+      "runtime": 60,
+      "priority": 95.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 660,
+      "evidence_points": 4,
+      "confirmed": true
+    },
+    {
+      "order_id": "WO-2026-1126-032",
+      "unit": "F-11",
+      "rack": "R-6",
+      "runtime": 25,
+      "priority": 55.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 860,
+      "evidence_points": 1,
+      "confirmed": true
+    },
+    {
+      "order_id": "WO-2026-1126-033",
+      "unit": "F-10",
+      "rack": "R-2",
+      "runtime": 25,
+      "priority": 90.0,
+      "has_backup": false,
+      "allowed_start": 600,
+      "allowed_end": 860,
+      "evidence_points": 3,
+      "confirmed": true
+    },
+    {
+      "order_id": "WO-2026-1126-034",
+      "unit": "F-09",
+      "rack": "R-4",
+      "runtime": 25,
+      "priority": 30.0,
+      "has_backup": true,
+      "allowed_start": 600,
+      "allowed_end": 860,
+      "evidence_points": 1,
+      "confirmed": false
+    }
+  ]
+}

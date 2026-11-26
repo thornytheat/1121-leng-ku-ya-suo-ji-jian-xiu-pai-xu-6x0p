@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from . import duty_reference, maintenance_slots, persistence_filter, robust_alarm, shift_meter, shift_review
+from . import duty_reference, maintenance_slots, persistence_filter, robust_alarm, shift_handoff, shift_meter, shift_review
 
 
 DEFAULT_CAPACITY = 4
@@ -15,6 +15,12 @@ HANDOFF = 590
 
 def read_fixture():
     path = Path(__file__).resolve().parents[2] / 'sample_data' / 'north_facility_evening.json'
+    with path.open(encoding='utf-8') as stream:
+        return json.load(stream)
+
+
+def read_handoff_fixture():
+    path = Path(__file__).resolve().parents[2] / 'sample_data' / 'handoff_dispute.json'
     with path.open(encoding='utf-8') as stream:
         return json.load(stream)
 
@@ -68,6 +74,59 @@ def alarm_curve(signals):
         yield {'label': unit, 'value': round(100 * mean(unit_scores), 1) if unit_scores else 0}
 
 
+def handoff_view(capacity):
+    """交接班裁决：已下发工单与本班新确认告警争用工位时的留下、候补、撤回与追回。"""
+    inputs = read_handoff_fixture()
+    limit = capacity if capacity is not None else inputs['capacity']
+    result = shift_handoff.evaluate(inputs['issued'], inputs['new_alarms'],
+                                    shift=inputs['shift'], capacity=limit)
+    columns = {'unit': '机组', 'rack': '冷区', 'origin': '来源', 'state': '处置',
+               'slot': '本班停机分钟', 'crew': '班组', 'evidence_points': '证据读数',
+               'priority': '峰值评分', 'basis': '依据', 'displaced_by': '挤占工单'}
+    rows = [{
+        'order_id': row['order_id'],
+        'unit': row['unit'],
+        'rack': row['rack'],
+        'origin': '上一班下发' if row['origin'] == 'ISSUED' else '本班新确认',
+        'state': row['state'],
+        'slot': f"{row['start']}–{row['end']}" if row['start'] is not None else '—',
+        'crew': row['crew'],
+        'evidence_points': row['evidence_points'],
+        'priority': round(row['priority'], 1),
+        'basis': row['basis'],
+        'displaced_by': row['displaced_by'],
+    } for row in result['records']]
+    recovery_columns = {'unit': '机组', 'rack': '冷区', 'state': '下一班处置',
+                        'slot': '追回停机分钟', 'crew': '班组',
+                        'permit_renewal_required': '需续签许可', 'basis': '依据'}
+    recovery_rows = [{
+        'order_id': row['order_id'],
+        'unit': row['unit'],
+        'rack': row['rack'],
+        'state': row['state'],
+        'slot': f"{row['start']}–{row['end']}" if row['start'] is not None else '—',
+        'crew': row['crew'],
+        'permit_renewal_required': row['permit_renewal_required'],
+        'basis': row['basis'],
+    } for row in result['recovery_plan']]
+    return {
+        'shift': inputs['shift'],
+        'description': inputs['description'],
+        'records': result['records'],
+        'recovery_plan': result['recovery_plan'],
+        'summary': result['summary'],
+        'publish': result['publish'],
+        'publish_journal': result['publish_journal'],
+        'audit': result['audit'],
+        'recovery_audit': result['recovery_audit'],
+        'errors': result['errors'],
+        'columns': columns,
+        'rows': rows,
+        'recovery_columns': recovery_columns,
+        'recovery_rows': recovery_rows,
+    }
+
+
 def run(capacity: int | None = None) -> dict:
     inputs = read_fixture()
     meters = shift_meter.evaluate(inputs['meter'], cutoff=HANDOFF)
@@ -80,6 +139,7 @@ def run(capacity: int | None = None) -> dict:
     request_rows = derive_requests(inputs['work'], alarm['records'], consecutive['records'])
     queue = maintenance_slots.evaluate(request_rows, capacity=capacity if capacity is not None else DEFAULT_CAPACITY)
     review = shift_review.evaluate(inputs['closed'], as_of=HANDOFF)
+    handoff = handoff_view(capacity)
     actions = Counter(row['state'] for row in queue['records'])
     faults = review['records'][0]
     stages = [
@@ -112,4 +172,5 @@ def run(capacity: int | None = None) -> dict:
         'series': list(alarm_curve(alarm['records'])),
         'stages': [{'title': title, 'summary': summary, 'records': result['records'], 'errors': result['errors']}
                    for title, summary, result in stages],
+        'handoff': handoff,
     }

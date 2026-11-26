@@ -1,8 +1,14 @@
 .shell {display:grid;grid-template-columns:180px minmax(0,1fr);min-height:100vh;}
-.board {display:grid;grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr);grid-template-areas:"signal evidence" "decisions decisions";gap:10px;}
-.signal {grid-area:signal;} .decisions {grid-area:decisions;} .evidence {grid-area:evidence;}
+.board {display:grid;grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr);grid-template-areas:"signal evidence" "decisions decisions" "handoff handoff";gap:10px;}
+.signal {grid-area:signal;} .decisions {grid-area:decisions;} .evidence {grid-area:evidence;} .handoff {grid-area:handoff;}
+.handoff-note {color:var(--muted);font-size:.82rem;margin-bottom:7px;overflow-wrap:anywhere;}
+.handoff-tables {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;}
+.handoff-tables h3 {font-size:.88rem;font-weight:600;margin:0 0 5px;}
+.handoff-publish {margin-top:9px;}
+.handoff-publish summary {cursor:pointer;color:var(--muted);font-size:.84rem;padding:4px 0;}
+.handoff-publish[open] summary {margin-bottom:6px;}
 .masthead { border-top: 4px solid var(--accent); background: linear-gradient(110deg,var(--wash),var(--surface) 63%); } .signal { border-left: 4px solid var(--accent); } .kpi { border-bottom: 2px solid var(--border); } .rail h2::before {content:"●";color:var(--accent);margin-right:9px;} .panel h2 {font-weight:550;} 
-@media (max-width:1030px) {.board {grid-template-columns:minmax(0,1fr);grid-template-areas:"signal" "decisions" "evidence";}}
+@media (max-width:1030px) {.board {grid-template-columns:minmax(0,1fr);grid-template-areas:"signal" "decisions" "evidence" "handoff";}}
 @media (max-width:710px) {
     .shell {grid-template-columns:minmax(0,1fr);}
     .rail {padding:10px 14px;border-radius:0;}
@@ -14,4 +20,5 @@
     .masthead h1 {font-size:clamp(24px,7vw,33px);}
     .kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
     .berth-funnel {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .handoff-tables {grid-template-columns:minmax(0,1fr);}
 }

@@ -126,6 +126,39 @@ function renderEvidence() {
     }
 }
 
+function renderHandoff(handoff) {
+    const panel = byId('handoff-orders');
+    if (!handoff) {
+        byId('handoff-note').textContent = '当前快照没有交接班裁决记录';
+        panel.replaceChildren();
+        byId('handoff-recovery').replaceChildren();
+        byId('handoff-publish').replaceChildren();
+        return;
+    }
+    const shift = handoff.shift;
+    byId('handoff-note').textContent = `${handoff.description} 本班 ${shift.start}–${shift.end} 分钟，${shift.crew_count} 个班组；下一班 ${shift.next_start}–${shift.next_end} 分钟。`;
+    const summary = handoff.summary;
+    byId('handoff-summary').textContent =
+        `本班留下 ${summary.kept} 张 · 候补 ${summary.waitlisted} 张 · 撤回 ${summary.withdrawn} 张 · 下一班追回 ${summary.recovered} 张`;
+    renderTable(panel, handoff.rows, handoff.columns);
+    renderTable(byId('handoff-recovery'), handoff.recovery_rows, handoff.recovery_columns);
+    const journal = handoff.publish_journal;
+    byId('handoff-publish-summary').textContent =
+        `发布与恢复记录 · ${journal.attempts.length} 次尝试 · 同班次重跑${journal.no_new_on_rerun ? '不新增工单' : '出现新增工单'}`;
+    const attempts = journal.attempts.map((attempt) => ({
+        'attempt': attempt.attempt,
+        'status': attempt.status === 'PUBLISHED' ? '已发布' : '发布失败',
+        'resumed_from': attempt.resumed_from,
+        'new_orders': attempt.new_orders,
+        'remaining': attempt.remaining,
+        'confirmed': attempt.confirmed,
+    }));
+    renderTable(byId('handoff-publish'), attempts, {
+        'attempt': '尝试', 'status': '状态', 'resumed_from': '从已确认恢复',
+        'new_orders': '本次确认', 'remaining': '待发布', 'confirmed': '已确认合计',
+    });
+}
+
 function render(snapshot) {
     active = snapshot;
     selectedRow = null;
@@ -135,6 +168,7 @@ function render(snapshot) {
     renderMetrics(snapshot.metrics);
     renderRows();
     renderEvidence();
+    renderHandoff(snapshot.handoff);
     const chart = byId('chart');
     chart.replaceChildren();
     drawProjectChart(chart, snapshot.series.filter(({value}) => Number.isFinite(value)).slice(0, 14), snapshot.stages);

@@ -43,6 +43,27 @@
           <input id="row-filter" type="search" autocomplete="off" aria-label="筛选记录" placeholder="筛选记录"></div>
           <div id="rows" class="table-scroll" tabindex="0" role="region" aria-label="待检修设备"></div>
         </section>
+        <section class="panel handoff" aria-labelledby="handoff-heading">
+          <div class="panel-heading">
+            <h2 id="handoff-heading">交接班裁决</h2>
+            <p id="handoff-summary">已下发工单与本班新告警争用工位时的留下 / 候补 / 撤回 / 追回</p>
+          </div>
+          <p id="handoff-note" class="handoff-note"></p>
+          <div class="handoff-tables">
+            <div>
+              <h3>本班处置</h3>
+              <div id="handoff-orders" class="table-scroll" tabindex="0" role="region" aria-label="本班处置"></div>
+            </div>
+            <div>
+              <h3>下一班追回</h3>
+              <div id="handoff-recovery" class="table-scroll" tabindex="0" role="region" aria-label="下一班追回"></div>
+            </div>
+          </div>
+          <details class="handoff-publish">
+            <summary id="handoff-publish-summary">发布与恢复记录</summary>
+            <div id="handoff-publish" class="table-scroll" tabindex="0" role="region" aria-label="发布与恢复记录"></div>
+          </details>
+        </section>
       </div>
       <footer class="statusbar">
         <span id="status" role="status">正在载入样例</span>
